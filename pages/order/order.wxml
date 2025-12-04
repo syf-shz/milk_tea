@@ -1,0 +1,283 @@
+<!-- pages/order/order.wxml -->
+<view class="order-page">
+  <!-- 左侧固定分类栏 -->
+  <view class="category-sidebar">
+    <!-- 分类标题 -->
+    <view class="sidebar-header">
+      <text class="sidebar-title">分类</text>
+    </view>
+    
+    <!-- 分类列表 -->
+    <scroll-view class="category-list" scroll-y="true">
+      <view 
+        class="category-item {{activeCategoryId === category.id ? 'active' : ''}}" 
+        wx:for="{{categories}}" 
+        wx:key="id"
+        bindtap="selectCategory"
+        data-id="{{category.id}}"
+      >
+        <view class="category-icon-wrapper">
+          <text class="iconfont {{category.icon}}"></text>
+        </view>
+        <text class="category-name">{{category.name}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 右侧内容区 -->
+  <view class="main-content">
+    <!-- 搜索栏 -->
+    <view class="search-section">
+      <view class="search-input-wrapper">
+        <text class="iconfont icon-search"></text>
+        <input 
+          type="text" 
+          placeholder="搜索饮品名称..." 
+          value="{{searchKeyword}}"
+          bindinput="onKeywordInput"
+          bindconfirm="onSearch"
+          confirm-type="search"
+        />
+        <text 
+          class="iconfont icon-close" 
+          wx:if="{{searchKeyword}}" 
+          bindtap="clearKeyword"
+        ></text>
+      </view>
+    </view>
+
+    <!-- 季节限定轮播图 -->
+    <view class="seasonal-swiper">
+      <swiper 
+        class="swiper-container" 
+        indicator-dots="true" 
+        autoplay="true" 
+        interval="3000"
+        circular="true"
+        duration="500"
+      >
+        <swiper-item wx:for="{{banners}}" wx:key="index">
+          <image 
+            src="{{item}}" 
+            class="banner-image" 
+            mode="aspectFill"
+          ></image>
+        </swiper-item>
+      </swiper>
+    </view>
+
+    <!-- 当前分类信息 -->
+    <view class="current-category-info" wx:if="{{activeCategory}}">
+      <text class="category-name-large">{{activeCategory.name}}</text>
+      <text class="category-desc">{{activeCategory.description}}</text>
+    </view>
+
+    <!-- 商品列表 - 单列显示 -->
+    <scroll-view 
+      class="product-list-single" 
+      scroll-y="true"
+      bindscrolltolower="loadMoreProducts"
+    >
+      <view 
+        class="product-item-single" 
+        wx:for="{{displayProducts}}" 
+        wx:key="id"
+      >
+        <!-- 商品图片 -->
+        <image 
+          src="{{item.image}}" 
+          class="product-image-single" 
+          mode="aspectFill"
+          bindtap="onProductTap"
+          data-id="{{item.id}}"
+        ></image>
+        
+        <!-- 商品信息 -->
+        <view class="product-info-single">
+          <view class="product-header">
+            <text class="product-name">{{item.name}}</text>
+            <!-- 收藏按钮 -->
+            <view class="favorite-btn" bindtap="toggleFavorite" data-id="{{item.id}}">
+              <image 
+                src="{{item.isFavorite ? '/images/icons/star-active.png' : '/images/icons/star.png'}}" 
+                class="favorite-icon"
+              ></image>
+            </view>
+          </view>
+          
+          <view class="product-tags">
+            <text class="tag-hot" wx:if="{{item.isHot}}">热销</text>
+            <text class="tag-new" wx:if="{{item.isNew}}">新品</text>
+            <text class="tag-discount" wx:if="{{item.hasDiscount}}">优惠</text>
+          </view>
+          
+          <text class="product-desc">{{item.description}}</text>
+          
+          <view class="product-meta">
+            <view class="rating-section">
+              <view class="stars">
+                <text class="star-icon">★</text>
+                <text class="star-icon">★</text>
+                <text class="star-icon">★</text>
+                <text class="star-icon">★</text>
+                <text class="star-icon">★</text>
+              </view>
+              <text class="rating-value">{{item.rating.toFixed(1)}}</text>
+              <text class="sales">已售{{item.sales}}</text>
+            </view>
+          </view>
+          
+          <view class="product-footer">
+            <view class="price-section">
+              <text class="current-price">¥{{item.price.toFixed(2)}}</text>
+              <text class="original-price" wx:if="{{item.originalPrice}}">
+                ¥{{item.originalPrice.toFixed(2)}}
+              </text>
+            </view>
+            
+            <view class="action-buttons">
+              <button 
+                class="btn-cart" 
+                bindtap="onAddToCart"
+                data-id="{{item.id}}"
+              >
+                <image src="/images/icons/cart.png" class="cart-icon-small"></image>
+                加入购物车
+              </button>
+              <button 
+                class="btn-buy" 
+                bindtap="onBuyNow"
+                data-id="{{item.id}}"
+              >
+                立即购买
+              </button>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 加载状态 -->
+      <view class="loading-section" wx:if="{{loading}}">
+        <text class="loading-text">加载中...</text>
+      </view>
+      
+      <view class="no-more" wx:if="{{!hasMore && displayProducts.length > 0}}">
+        <text class="no-more-text">—— 已加载全部商品 ——</text>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{displayProducts.length === 0 && !loading}}">
+        <image src="/images/empty-cart.png" class="empty-icon"></image>
+        <text class="empty-text">
+          {{searchKeyword ? '没有找到相关商品' : '该分类暂无商品'}}
+        </text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 购物车浮动按钮 -->
+  <view class="cart-float-container" bindtap="goToCart">
+    <image src="/images/icons/cart.png" class="cart-float-icon"></image>
+    <text class="cart-count" wx:if="{{cartCount > 0}}">{{cartCount}}</text>
+    <text class="cart-total" wx:if="{{cartTotal > 0}}">¥{{cartTotal.toFixed(2)}}</text>
+  </view>
+
+  <!-- 添加购物车弹窗 -->
+  <view class="add-modal" wx:if="{{showAddModal}}">
+    <view class="modal-mask" bindtap="hideAddModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <image src="{{selectedProduct.image}}" class="modal-image"></image>
+        <view class="modal-product-info">
+          <text class="modal-name">{{selectedProduct.name}}</text>
+          <text class="modal-price">¥{{selectedProduct.price.toFixed(2)}}</text>
+          <!-- 收藏按钮 -->
+          <view class="modal-favorite-btn" bindtap="toggleModalFavorite">
+            <image 
+              src="{{selectedProduct.isFavorite ? '/images/icons/star-active.png' : '/images/icons/star.png'}}" 
+              class="modal-favorite-icon"
+            ></image>
+          </view>
+        </view>
+      </view>
+      
+      <view class="modal-body">
+        <!-- 规格选择 -->
+        <view class="spec-section" wx:if="{{selectedProduct.specs && selectedProduct.specs.length > 0}}">
+          <text class="spec-title">规格</text>
+          <view class="spec-options">
+            <view 
+              class="spec-option {{selectedSpec === spec ? 'selected' : ''}}" 
+              wx:for="{{selectedProduct.specs}}" 
+              wx:key="*this"
+              bindtap="selectSpec"
+              data-spec="{{spec}}"
+            >
+              {{spec}}
+            </view>
+          </view>
+        </view>
+
+        <!-- 温度选择 -->
+        <view class="temp-section">
+          <text class="temp-title">温度</text>
+          <view class="temp-options">
+            <view 
+              class="temp-option {{selectedTemp === temp ? 'selected' : ''}}" 
+              wx:for="{{tempOptions}}" 
+              wx:key="*this"
+              bindtap="selectTemp"
+              data-temp="{{temp}}"
+            >
+              {{temp}}
+            </view>
+          </view>
+        </view>
+
+        <!-- 甜度选择 -->
+        <view class="sugar-section">
+          <text class="sugar-title">甜度</text>
+          <view class="sugar-options">
+            <view 
+              class="sugar-option {{selectedSugar === sugar ? 'selected' : ''}}" 
+              wx:for="{{sugarOptions}}" 
+              wx:key="*this"
+              bindtap="selectSugar"
+              data-sugar="{{sugar}}"
+            >
+              {{sugar}}
+            </view>
+          </view>
+        </view>
+
+        <!-- 数量选择 -->
+        <view class="quantity-section">
+          <text class="quantity-title">数量</text>
+          <view class="quantity-control">
+            <button 
+              class="quantity-btn" 
+              bindtap="decreaseQuantity"
+              disabled="{{quantity <= 1}}"
+            >
+              -
+            </button>
+            <text class="quantity-value">{{quantity}}</text>
+            <button class="quantity-btn" bindtap="increaseQuantity">
+              +
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <view class="total-price">
+          <text class="total-label">合计</text>
+          <text class="total-value">¥{{(selectedProduct.price * quantity).toFixed(2)}}</text>
+        </view>
+        <button class="btn-confirm" bindtap="confirmAddToCart">
+          加入购物车
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

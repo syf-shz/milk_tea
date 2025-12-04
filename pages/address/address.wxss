@@ -1,0 +1,183 @@
+/* pages/address/address.wxss */
+.address-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 地址列表 */
+.address-list {
+  flex: 1;
+  padding: 20rpx;
+}
+
+.address-item {
+  margin-bottom: 20rpx;
+  padding: 30rpx;
+}
+
+.address-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.address-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: var(--text-dark);
+  margin-right: 20rpx;
+}
+
+.address-phone {
+  font-size: 28rpx;
+  color: var(--text-light);
+  flex: 1;
+}
+
+.address-tags {
+  display: flex;
+  gap: 10rpx;
+}
+
+.tag {
+  padding: 6rpx 12rpx;
+  border-radius: 15rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.tag-default {
+  background: var(--success);
+  color: white;
+}
+
+.tag-type {
+  background: var(--gray-light);
+  color: var(--text-light);
+}
+
+.address-content {
+  margin-bottom: 30rpx;
+  padding: 20rpx;
+  background: var(--gray-light);
+  border-radius: 10rpx;
+}
+
+.address-text {
+  font-size: 28rpx;
+  color: var(--text-dark);
+  line-height: 1.5;
+}
+
+.address-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20rpx;
+  border-top: 2rpx solid var(--gray-light);
+}
+
+.action-left {
+  display: flex;
+  align-items: center;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+}
+
+.checkbox {
+  width: 36rpx;
+  height: 36rpx;
+  border: 2rpx solid var(--gray-medium);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15rpx;
+}
+
+.checkbox.checked {
+  border-color: var(--accent-brown);
+  background: var(--accent-brown);
+}
+
+.checkbox .iconfont {
+  font-size: 22rpx;
+  color: white;
+}
+
+.checkbox-item text {
+  font-size: 26rpx;
+  color: var(--text-dark);
+}
+
+.action-right {
+  display: flex;
+  gap: 20rpx;
+}
+
+.edit-btn,
+.delete-btn {
+  padding: 12rpx 24rpx;
+  font-size: 24rpx;
+}
+
+.delete-btn {
+  background: var(--error);
+  color: white;
+}
+
+/* 空地址提示 */
+.empty-address {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 30rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 300rpx;
+  height: 300rpx;
+  margin-bottom: 40rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: var(--text-dark);
+  margin-bottom: 20rpx;
+}
+
+.empty-hint {
+  font-size: 28rpx;
+  color: var(--text-light);
+}
+
+/* 底部添加按钮 */
+.bottom-action {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--white);
+  padding: 20rpx 30rpx;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.1);
+  z-index: 100;
+}
+
+.add-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15rpx;
+}
+
+.add-btn .iconfont {
+  font-size: 32rpx;
+}

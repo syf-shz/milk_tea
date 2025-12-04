@@ -1,0 +1,324 @@
+/* pages/user/user.wxss */
+.user-page {
+  padding-bottom: 40rpx;
+}
+
+/* 用户信息区域 */
+.user-header {
+  padding: 40rpx 30rpx;
+  color: white;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.user-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  margin-right: 30rpx;
+}
+
+.user-details {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 15rpx;
+}
+
+.user-meta {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.user-level {
+  font-size: 24rpx;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6rpx 15rpx;
+  border-radius: 20rpx;
+}
+
+.user-points {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+
+.user-info .iconfont {
+  font-size: 28rpx;
+  opacity: 0.8;
+}
+
+.user-assets {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+}
+
+.asset-item {
+  flex: 1;
+}
+
+.asset-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.asset-label {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+
+/* 我的订单 */
+.order-section {
+  margin-top: -40rpx;
+  border-top-left-radius: 40rpx;
+  border-top-right-radius: 40rpx;
+  position: relative;
+  z-index: 5;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: var(--text-dark);
+}
+
+.section-more {
+  font-size: 24rpx;
+  color: var(--text-light);
+}
+
+.order-status {
+  display: flex;
+  justify-content: space-around;
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.status-icon {
+  position: relative;
+  width: 80rpx;
+  height: 80rpx;
+  background: var(--gray-light);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15rpx;
+}
+
+.status-icon .iconfont {
+  font-size: 40rpx;
+  color: var(--accent-brown);
+}
+
+.status-badge {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  background: var(--error);
+  color: white;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+}
+
+.status-label {
+  font-size: 24rpx;
+  color: var(--text-dark);
+}
+
+/* 我的资产 */
+.assets-section {
+  margin: 20rpx;
+}
+
+.assets-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30rpx;
+}
+
+.asset-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.asset-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15rpx;
+}
+
+.asset-icon .iconfont {
+  font-size: 40rpx;
+  color: white;
+}
+
+.asset-name {
+  font-size: 24rpx;
+  color: var(--text-dark);
+  margin-bottom: 5rpx;
+}
+
+.asset-value {
+  font-size: 22rpx;
+  color: var(--text-light);
+}
+
+/* 常用功能 */
+.functions-section {
+  margin: 20rpx;
+}
+
+.function-list {
+  background: var(--white);
+}
+
+.function-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 0;
+  border-bottom: 2rpx solid var(--gray-light);
+}
+
+.function-item:last-child {
+  border-bottom: none;
+}
+
+.function-left {
+  display: flex;
+  align-items: center;
+}
+
+.function-left .iconfont {
+  font-size: 36rpx;
+  margin-right: 20rpx;
+}
+
+.function-name {
+  font-size: 28rpx;
+  color: var(--text-dark);
+}
+
+.function-item .iconfont {
+  font-size: 28rpx;
+  color: var(--text-light);
+}
+
+/* 邀请好友 */
+.invite-section {
+  margin: 20rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+}
+
+.invite-content {
+  flex: 1;
+}
+
+.invite-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.invite-desc {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+
+.invite-action {
+  background: white;
+  color: var(--accent-brown);
+  padding: 15rpx 25rpx;
+  border-radius: 25rpx;
+  font-weight: bold;
+  font-size: 24rpx;
+}
+
+/* 客服中心 */
+.service-section {
+  display: flex;
+  justify-content: space-around;
+  margin: 30rpx 20rpx;
+}
+
+.service-btn {
+  background: var(--white);
+  border: 2rpx solid var(--gray-light);
+  border-radius: 50rpx;
+  padding: 20rpx 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: var(--text-dark);
+}
+
+.service-btn::after {
+  border: none;
+}
+
+.service-btn .iconfont {
+  margin-right: 10rpx;
+  font-size: 32rpx;
+  color: var(--accent-brown);
+}
+
+/* 设置入口 */
+.settings-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx;
+  background: var(--white);
+  margin: 20rpx;
+  border-radius: 20rpx;
+  font-size: 28rpx;
+  color: var(--text-dark);
+}
+
+.settings-btn .iconfont {
+  margin-right: 15rpx;
+  font-size: 32rpx;
+  color: var(--accent-brown);
+}

@@ -1,0 +1,131 @@
+<!-- pages/user/user.wxml -->
+<view class="user-page">
+  <!-- 用户信息区域 -->
+  <view class="user-header" style="background: linear-gradient(135deg, var(--secondary-brown), var(--accent-brown));">
+    <view class="user-info" bindtap="goToUserProfile">
+      <image 
+        src="{{userInfo.avatar || '/images/default-avatar.png'}}" 
+        class="user-avatar"
+      ></image>
+      <view class="user-details">
+        <text class="user-name">{{userInfo.nickname || '点击登录'}}</text>
+        <view class="user-meta">
+          <text class="user-level">⭐ {{userInfo.levelName || '普通会员'}}</text>
+          <text class="user-points">积分: {{userInfo.points || 0}}</text>
+        </view>
+      </view>
+      <text class="iconfont icon-right"></text>
+    </view>
+    
+    <view class="user-assets">
+      <view class="asset-item" bindtap="goToWallet">
+        <text class="asset-value">¥{{userInfo.balance || '0.00'}}</text>
+        <text class="asset-label">余额</text>
+      </view>
+      <view class="asset-item" bindtap="goToCoupons">
+        <text class="asset-value">{{userInfo.couponCount || 0}}</text>
+        <text class="asset-label">优惠券</text>
+      </view>
+      <view class="asset-item" bindtap="goToPoints">
+        <text class="asset-value">{{userInfo.points || 0}}</text>
+        <text class="asset-label">积分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 我的订单 -->
+  <view class="order-section card">
+    <view class="section-header" bindtap="goToOrders">
+      <text class="section-title">📦 我的订单</text>
+      <text class="section-more">查看全部 ></text>
+    </view>
+    <view class="order-status">
+      <view 
+        class="status-item" 
+        wx:for="{{orderStatus}}" 
+        wx:key="type" 
+        bindtap="goToOrderList" 
+        data-type="{{item.type}}"
+      >
+        <view class="status-icon">
+          <text class="iconfont {{item.icon}}"></text>
+          <view class="status-badge" wx:if="{{item.count > 0}}">{{item.count}}</view>
+        </view>
+        <text class="status-label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 我的资产 -->
+  <view class="assets-section card">
+    <view class="section-header">
+      <text class="section-title">🎁 我的资产</text>
+    </view>
+    <view class="assets-grid">
+      <view 
+        class="asset-card" 
+        wx:for="{{assets}}" 
+        wx:key="id"
+        bindtap="goToAsset" 
+        data-type="{{item.type}}"
+      >
+        <view class="asset-icon" style="background: {{item.bgColor}};">
+          <text class="iconfont {{item.icon}}"></text>
+        </view>
+        <text class="asset-name">{{item.name}}</text>
+        <text class="asset-value" wx:if="{{item.value}}">{{item.value}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 常用功能 -->
+  <view class="functions-section card">
+    <view class="section-header">
+      <text class="section-title">📋 常用功能</text>
+    </view>
+    <view class="function-list">
+      <view 
+        class="function-item" 
+        wx:for="{{functions}}" 
+        wx:key="id"
+        bindtap="goToFunction" 
+        data-url="{{item.url}}"
+      >
+        <view class="function-left">
+          <text class="iconfont {{item.icon}}" style="color: {{item.color}};"></text>
+          <text class="function-name">{{item.name}}</text>
+        </view>
+        <text class="iconfont icon-right"></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 邀请好友 -->
+  <view class="invite-section card" bindtap="goToInvite">
+    <view class="invite-content">
+      <text class="invite-title">👥 邀请好友喝奶茶</text>
+      <text class="invite-desc">邀请好友注册，各得20元优惠券</text>
+    </view>
+    <view class="invite-action">
+      立即邀请 >
+    </view>
+  </view>
+
+  <!-- 客服中心 -->
+  <view class="service-section">
+    <button class="service-btn" open-type="contact">
+      <text class="iconfont icon-service"></text>
+      <text>在线客服</text>
+    </button>
+    <button class="service-btn" bindtap="makePhoneCall">
+      <text class="iconfont icon-phone"></text>
+      <text>电话联系</text>
+    </button>
+  </view>
+
+  <!-- 设置入口 -->
+  <view class="settings-btn" bindtap="goToSettings">
+    <text class="iconfont icon-settings"></text>
+    <text>设置</text>
+  </view>
+</view>
