@@ -594,5 +594,45 @@ Page({
     if (eventChannel) {
       eventChannel.emit('cartUpdated');
     }
+  },
+  
+  // 检查收藏状态
+  checkFavoriteStatus() {
+    const favorites = wx.getStorageSync('favorites') || [];
+    const isFavorite = favorites.some(f => f.id === this.data.productId);
+    this.setData({ isFavorite });
+  },
+  
+  // 切换收藏
+  toggleFavorite() {
+    const { productId, product, isFavorite } = this.data;
+    let favorites = wx.getStorageSync('favorites') || [];
+    
+    if (isFavorite) {
+      // 取消收藏
+      favorites = favorites.filter(f => f.id !== productId);
+      wx.showToast({
+        title: '已取消收藏',
+        icon: 'success'
+      });
+    } else {
+      // 添加收藏
+      favorites.push({
+        id: productId,
+        name: product.name,
+        image: product.images[0],
+        price: product.price,
+        description: product.description,
+        sales: product.sales
+      });
+      wx.showToast({
+        title: '收藏成功',
+        icon: 'success'
+      });
+      wx.vibrateShort();
+    }
+    
+    wx.setStorageSync('favorites', favorites);
+    this.setData({ isFavorite: !isFavorite });
   }
 });

@@ -22,7 +22,10 @@
       bindtap="onFavoriteTap" 
       catchtap="stopPropagation"
     >
-      <text class="iconfont {{isFavorite ? 'icon-heart-fill' : 'icon-heart'}}"></text>
+      <image 
+        class="favorite-icon" 
+        src="{{isFavorite ? '/images/icons/heart-fill.png' : '/images/icons/heart.png'}}"
+      ></image>
     </view>
     
     <!-- 售罄遮罩 -->
@@ -51,7 +54,7 @@
       <view class="action-section">
         <!-- 评分 -->
         <view class="product-rating" wx:if="{{product.rating}}">
-          <text class="iconfont icon-star"></text>
+          <image class="star-icon" src="/images/icons/star.png"></image>
           <text>{{product.rating}}</text>
         </view>
         
@@ -62,7 +65,7 @@
           catchtap="stopPropagation"
           wx:if="{{product.stock > 0}}"
         >
-          <text class="iconfont icon-add"></text>
+          <image class="add-icon" src="/images/icons/add.png"></image>
         </view>
       </view>
     </view>

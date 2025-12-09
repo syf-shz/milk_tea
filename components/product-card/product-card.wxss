@@ -77,13 +77,9 @@
   box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.1);
 }
 
-.favorite-btn .iconfont {
-  font-size: 32rpx;
-  color: var(--gray-dark);
-}
-
-.favorite-btn.active .iconfont {
-  color: var(--error);
+.favorite-icon {
+  width: 36rpx;
+  height: 36rpx;
 }
 
 .favorite-btn:active {
@@ -167,8 +163,9 @@
   font-size: 24rpx;
 }
 
-.product-rating .iconfont {
-  font-size: 24rpx;
+.star-icon {
+  width: 24rpx;
+  height: 24rpx;
   margin-right: 4rpx;
 }
 
@@ -184,8 +181,9 @@
   box-shadow: 0 4rpx 10rpx rgba(212, 165, 116, 0.3);
 }
 
-.add-to-cart-btn .iconfont {
-  font-size: 32rpx;
+.add-icon {
+  width: 32rpx;
+  height: 32rpx;
 }
 
 .add-to-cart-btn:active {

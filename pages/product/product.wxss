@@ -34,13 +34,9 @@
   z-index: 10;
 }
 
-.favorite-btn .iconfont {
-  font-size: 40rpx;
-  color: var(--gray-dark);
-}
-
-.favorite-btn.active .iconfont {
-  color: var(--error);
+.favorite-icon {
+  width: 48rpx;
+  height: 48rpx;
 }
 
 .favorite-btn:active {
@@ -623,9 +619,9 @@
   margin-right: 30rpx;
 }
 
-.cart-icon .iconfont {
-  font-size: 48rpx;
-  color: var(--accent-brown);
+.cart-icon-img {
+  width: 48rpx;
+  height: 48rpx;
 }
 
 .cart-badge {
@@ -669,11 +665,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10rpx;
 }
 
-.add-to-cart-btn .iconfont {
-  margin-right: 10rpx;
-  font-size: 32rpx;
+.btn-icon {
+  width: 32rpx;
+  height: 32rpx;
 }
 
 .buy-now-btn {

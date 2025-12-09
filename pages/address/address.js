@@ -4,14 +4,30 @@ const storage = require('../../utils/storage.js');
 
 Page({
   data: {
+    // 模式:list-列表模式, select-选择模式
+    mode: 'list',
+    
     // 地址列表
     addressList: [],
+    
+    // 当前选中的地址ID(选择模式下使用)
+    selectedId: '',
     
     // 加载状态
     loading: false
   },
 
-  onLoad() {
+  onLoad(options) {
+    const mode = options.mode || 'list';
+    const selectedId = options.selectedId || '';
+    
+    this.setData({ mode, selectedId });
+    
+    // 设置导航栏标题
+    wx.setNavigationBarTitle({
+      title: mode === 'select' ? '选择地址' : '地址管理'
+    });
+    
     this.loadAddressList();
   },
 
@@ -98,14 +114,32 @@ Page({
 
   // 编辑地址
   editAddress(e) {
+    e.stopPropagation();
     const id = e.currentTarget.dataset.id;
     wx.navigateTo({
       url: `/pages/address/edit?id=${id}`
     });
   },
 
+  // 选择地址(选择模式)
+  selectAddress(e) {
+    const id = e.currentTarget.dataset.id;
+    const address = this.data.addressList.find(addr => addr.id === id);
+    
+    if (this.data.mode === 'select' && address) {
+      // 通过事件通道返回选中的地址
+      const eventChannel = this.getOpenerEventChannel();
+      if (eventChannel && eventChannel.emit) {
+        eventChannel.emit('selectAddress', address);
+      }
+      
+      wx.navigateBack();
+    }
+  },
+
   // 删除地址
   deleteAddress(e) {
+    e.stopPropagation();
     const id = e.currentTarget.dataset.id;
     const addressList = this.data.addressList;
     const address = addressList.find(addr => addr.id === id);
@@ -154,6 +188,7 @@ Page({
 
   // 切换默认地址
   toggleDefault(e) {
+    e.stopPropagation();
     const id = e.currentTarget.dataset.id;
     let addressList = this.data.addressList;
     

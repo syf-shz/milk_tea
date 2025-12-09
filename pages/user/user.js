@@ -7,15 +7,6 @@ Page({
     // 用户信息
     userInfo: null,
     
-    // 订单状态
-    orderStatus: [
-      { type: 'pending_pay', icon: 'icon-pending', label: '待付款', count: 0 },
-      { type: 'pending_ship', icon: 'icon-delivery', label: '待使用', count: 0 },
-      { type: 'pending_receive', icon: 'icon-receive', label: '待取餐', count: 0 },
-      { type: 'pending_comment', icon: 'icon-comment', label: '待评价', count: 0 },
-      { type: 'completed', icon: 'icon-completed', label: '已完成', count: 0 }
-    ],
-    
     // 资产列表
     assets: [
       { id: 1, type: 'balance', name: '余额', icon: 'icon-wallet', value: '0.00', bgColor: '#36CFC9' },
@@ -88,15 +79,11 @@ Page({
       // 模拟API调用获取完整用户信息
       const fullUserInfo = await this.mockGetUserInfo(userInfo.id);
       
-      // 更新订单状态数量
-      const orderStatus = await this.getOrderStatusCounts();
-      
       // 更新资产数据
       const assets = this.updateAssetsData(fullUserInfo);
       
       this.setData({
         userInfo: fullUserInfo,
-        orderStatus,
         assets
       });
       
@@ -136,20 +123,6 @@ Page({
       gender: 1,
       createdAt: '2023-01-01'
     };
-  },
-
-  // 获取订单状态数量
-  async getOrderStatusCounts() {
-    // 模拟API调用
-    await new Promise(resolve => setTimeout(resolve, 200));
-    
-    return [
-      { type: 'pending_pay', icon: 'icon-pending', label: '待付款', count: 1 },
-      { type: 'pending_ship', icon: 'icon-delivery', label: '待使用', count: 2 },
-      { type: 'pending_receive', icon: 'icon-receive', label: '待取餐', count: 0 },
-      { type: 'pending_comment', icon: 'icon-comment', label: '待评价', count: 1 },
-      { type: 'completed', icon: 'icon-completed', label: '已完成', count: 8 }
-    ];
   },
 
   // 更新资产数据
@@ -195,30 +168,20 @@ Page({
     });
   },
 
-  // 跳转到积分页
-  goToPoints() {
+  // 跳转到积分商城
+  goToPointsMall() {
     this.checkLoginBeforeAction(() => {
       wx.navigateTo({
         url: '/pages/points/points'
       });
     });
   },
-
-  // 跳转到订单列表
-  goToOrders() {
+  
+  // 跳转到积分页
+  goToPoints() {
     this.checkLoginBeforeAction(() => {
       wx.navigateTo({
-        url: '/pages/order/list'
-      });
-    });
-  },
-
-  // 跳转到指定类型订单列表
-  goToOrderList(e) {
-    const type = e.currentTarget.dataset.type;
-    this.checkLoginBeforeAction(() => {
-      wx.navigateTo({
-        url: `/pages/order/list?type=${type}`
+        url: '/pages/points/points'
       });
     });
   },

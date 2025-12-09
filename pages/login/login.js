@@ -25,7 +25,13 @@ Page({
     
     // 加载状态
     loading: false,
-    loadingText: ''
+    loadingText: '',
+    
+    // 输入框聚焦状态
+    isFocusUsername: false,
+    isFocusPassword: false,
+    isFocusPhone: false,
+    isFocusSmsCode: false
   },
 
   onLoad(options) {
@@ -61,6 +67,8 @@ Page({
     }
   },
 
+  // =========== 输入框事件 ===========
+  
   // 用户名输入
   onUsernameInput(e) {
     this.setData({
@@ -72,20 +80,6 @@ Page({
   onPasswordInput(e) {
     this.setData({
       password: e.detail.value
-    });
-  },
-
-  // 切换密码可见性
-  togglePasswordVisibility() {
-    this.setData({
-      showPassword: !this.data.showPassword
-    });
-  },
-
-  // 记住我选项变化
-  onRememberChange(e) {
-    this.setData({
-      rememberMe: e.detail.value.includes('true')
     });
   },
 
@@ -104,6 +98,80 @@ Page({
   onSmsCodeInput(e) {
     this.setData({
       smsCode: e.detail.value.trim()
+    });
+  },
+
+  // 输入框聚焦事件
+  onUsernameFocus() {
+    this.setData({ isFocusUsername: true });
+  },
+  
+  onUsernameBlur() {
+    this.setData({ isFocusUsername: false });
+  },
+  
+  onPasswordFocus() {
+    this.setData({ isFocusPassword: true });
+  },
+  
+  onPasswordBlur() {
+    this.setData({ isFocusPassword: false });
+  },
+  
+  onPhoneFocus() {
+    this.setData({ isFocusPhone: true });
+  },
+  
+  onPhoneBlur() {
+    this.setData({ isFocusPhone: false });
+  },
+  
+  onSmsCodeFocus() {
+    this.setData({ isFocusSmsCode: true });
+  },
+  
+  onSmsCodeBlur() {
+    this.setData({ isFocusSmsCode: false });
+  },
+
+  // 清空用户名
+  clearUsername() {
+    this.setData({ username: '' });
+  },
+
+  // 清空手机号
+  clearPhone() {
+    this.setData({ phone: '' });
+  },
+
+  // 切换密码可见性
+  togglePasswordVisibility() {
+    this.setData({
+      showPassword: !this.data.showPassword
+    });
+  },
+
+  // =========== 表单操作 ===========
+
+  // 记住我选项变化
+  onRememberChange(e) {
+    this.setData({
+      rememberMe: e.detail.value.includes('true')
+    });
+  },
+
+  // 协议选项变化
+  onAgreementChange(e) {
+    this.setData({
+      agreed: e.detail.value.includes('true')
+    });
+  },
+
+  // 切换登录方式
+  switchLoginType(e) {
+    const type = e.currentTarget.dataset.type;
+    this.setData({
+      loginType: type
     });
   },
 
@@ -158,51 +226,41 @@ Page({
     }, 1000);
   },
 
-  // 协议选项变化
-  onAgreementChange(e) {
-    this.setData({
-      agreed: e.detail.value.includes('true')
-    });
-  },
-
-  // 切换登录方式
-  switchLoginType(e) {
-    const type = e.currentTarget.dataset.type;
-    this.setData({
-      loginType: type
-    });
-  },
-
   // 验证手机号
   validatePhone(phone) {
     const reg = /^1[3-9]\d{9}$/;
     return reg.test(phone);
   },
 
+  // =========== 登录功能 ===========
+
   // 密码登录
   async loginWithPassword() {
-    const { username, password, agreed, rememberMe } = this.data;
-    
-    // 验证输入
-    if (!username || !password) {
-      wx.showToast({
-        title: '请输入用户名和密码',
-        icon: 'none'
-      });
-      return;
-    }
-    
-    if (!agreed) {
-      wx.showToast({
-        title: '请同意用户协议和隐私政策',
-        icon: 'none'
-      });
-      return;
-    }
-    
-    this.setLoading(true, '登录中...');
-    
     try {
+      // 检查网络
+      await this.checkNetworkBeforeLogin();
+      
+      const { username, password, agreed, rememberMe } = this.data;
+      
+      // 验证输入
+      if (!username || !password) {
+        wx.showToast({
+          title: '请输入用户名和密码',
+          icon: 'none'
+        });
+        return;
+      }
+      
+      if (!agreed) {
+        wx.showToast({
+          title: '请同意用户协议和隐私政策',
+          icon: 'none'
+        });
+        return;
+      }
+      
+      this.setLoading(true, '登录中...');
+      
       // 模拟API调用
       await this.mockLoginWithPassword(username, password);
       
@@ -228,36 +286,39 @@ Page({
 
   // 短信验证码登录
   async loginWithSms() {
-    const { phone, smsCode, agreed } = this.data;
-    
-    // 验证输入
-    if (!phone || !this.validatePhone(phone)) {
-      wx.showToast({
-        title: '请输入正确的手机号',
-        icon: 'none'
-      });
-      return;
-    }
-    
-    if (!smsCode || smsCode.length !== 6) {
-      wx.showToast({
-        title: '请输入6位验证码',
-        icon: 'none'
-      });
-      return;
-    }
-    
-    if (!agreed) {
-      wx.showToast({
-        title: '请同意用户协议和隐私政策',
-        icon: 'none'
-      });
-      return;
-    }
-    
-    this.setLoading(true, '登录中...');
-    
     try {
+      // 检查网络
+      await this.checkNetworkBeforeLogin();
+      
+      const { phone, smsCode, agreed } = this.data;
+      
+      // 验证输入
+      if (!phone || !this.validatePhone(phone)) {
+        wx.showToast({
+          title: '请输入正确的手机号',
+          icon: 'none'
+        });
+        return;
+      }
+      
+      if (!smsCode || smsCode.length !== 6) {
+        wx.showToast({
+          title: '请输入6位验证码',
+          icon: 'none'
+        });
+        return;
+      }
+      
+      if (!agreed) {
+        wx.showToast({
+          title: '请同意用户协议和隐私政策',
+          icon: 'none'
+        });
+        return;
+      }
+      
+      this.setLoading(true, '登录中...');
+      
       // 模拟验证码验证（实际应该调用API验证）
       if (smsCode !== '123456') {
         throw new Error('验证码错误');
@@ -277,57 +338,6 @@ Page({
     } finally {
       this.setLoading(false);
     }
-  },
-
-  // 模拟密码登录
-  async mockLoginWithPassword(username, password) {
-    // 模拟网络延迟
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    // 模拟验证（实际应该调用API）
-    if (!username || !password) {
-      throw new Error('用户名和密码不能为空');
-    }
-    
-    if (password !== '123456') {
-      throw new Error('密码错误，请重试');
-    }
-    
-    // 返回模拟的用户数据
-    return {
-      token: 'mock_jwt_token_' + Date.now(),
-      userInfo: {
-        id: 'user_' + Date.now(),
-        username: username,
-        nickname: username === 'admin' ? '管理员' : '奶茶爱好者',
-        avatar: 'https://images.unsplash.com/photo-1494790108755-2616c113a1c4',
-        phone: '13800138000',
-        level: 'gold',
-        points: 1250,
-        balance: 86.50
-      }
-    };
-  },
-
-  // 模拟短信登录
-  async mockLoginWithSms(phone) {
-    // 模拟网络延迟
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    // 返回模拟的用户数据
-    return {
-      token: 'mock_jwt_token_' + Date.now(),
-      userInfo: {
-        id: 'user_' + Date.now(),
-        username: phone,
-        nickname: '手机用户',
-        avatar: 'https://images.unsplash.com/photo-1494790108755-2616c113a1c4',
-        phone: phone,
-        level: 'normal',
-        points: 100,
-        balance: 0
-      }
-    };
   },
 
   // 微信授权登录
@@ -364,27 +374,6 @@ Page({
     } finally {
       this.setLoading(false);
     }
-  },
-
-  // 模拟微信登录
-  async mockWechatLogin(code) {
-    // 模拟网络延迟
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    // 返回模拟的用户数据
-    return {
-      token: 'mock_jwt_token_' + Date.now(),
-      userInfo: {
-        id: 'user_wx_' + Date.now(),
-        username: 'wx_' + Date.now(),
-        nickname: '微信用户',
-        avatar: 'https://images.unsplash.com/photo-1494790108755-2616c113a1c4',
-        phone: '',
-        level: 'normal',
-        points: 100,
-        balance: 0
-      }
-    };
   },
 
   // 获取用户信息
@@ -448,6 +437,82 @@ Page({
     }
   },
 
+  // =========== 模拟API调用 ===========
+
+  // 模拟密码登录
+  async mockLoginWithPassword(username, password) {
+    // 模拟网络延迟
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    // 模拟验证（实际应该调用API）
+    if (!username || !password) {
+      throw new Error('用户名和密码不能为空');
+    }
+    
+    if (password !== '123456') {
+      throw new Error('密码错误，请重试');
+    }
+    
+    // 返回模拟的用户数据
+    return {
+      token: 'mock_jwt_token_' + Date.now(),
+      userInfo: {
+        id: 'user_' + Date.now(),
+        username: username,
+        nickname: username === 'admin' ? '管理员' : '奶茶爱好者',
+        avatar: 'https://images.unsplash.com/photo-1494790108755-2616c113a1c4',
+        phone: '13800138000',
+        level: 'gold',
+        points: 1250,
+        balance: 86.50
+      }
+    };
+  },
+
+  // 模拟短信登录
+  async mockLoginWithSms(phone) {
+    // 模拟网络延迟
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    // 返回模拟的用户数据
+    return {
+      token: 'mock_jwt_token_' + Date.now(),
+      userInfo: {
+        id: 'user_' + Date.now(),
+        username: phone,
+        nickname: '手机用户',
+        avatar: 'https://images.unsplash.com/photo-1494790108755-2616c113a1c4',
+        phone: phone,
+        level: 'normal',
+        points: 100,
+        balance: 0
+      }
+    };
+  },
+
+  // 模拟微信登录
+  async mockWechatLogin(code) {
+    // 模拟网络延迟
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    // 返回模拟的用户数据
+    return {
+      token: 'mock_jwt_token_' + Date.now(),
+      userInfo: {
+        id: 'user_wx_' + Date.now(),
+        username: 'wx_' + Date.now(),
+        nickname: '微信用户',
+        avatar: 'https://images.unsplash.com/photo-1494790108755-2616c113a1c4',
+        phone: '',
+        level: 'normal',
+        points: 100,
+        balance: 0
+      }
+    };
+  },
+
+  // =========== 辅助功能 ===========
+
   // 处理登录成功
   async handleLoginSuccess(loginResult) {
     try {
@@ -459,6 +524,7 @@ Page({
       
       app.globalData.token = result.token;
       app.globalData.userInfo = result.userInfo;
+      app.globalData.isGuest = false; // 明确不是游客
       
       // 显示登录成功提示
       wx.showToast({
@@ -496,6 +562,98 @@ Page({
     });
   },
 
+  // 检查网络
+  checkNetworkBeforeLogin() {
+    return new Promise((resolve, reject) => {
+      wx.getNetworkType({
+        success: (res) => {
+          const networkType = res.networkType;
+          if (networkType === 'none') {
+            wx.showModal({
+              title: '网络异常',
+              content: '当前网络不可用，请检查网络设置',
+              showCancel: false
+            });
+            reject(new Error('网络不可用'));
+          } else {
+            resolve();
+          }
+        },
+        fail: () => {
+          reject(new Error('网络检测失败'));
+        }
+      });
+    });
+  },
+
+  // 监听键盘完成按钮
+  onInputConfirm(e) {
+    const { loginType } = this.data;
+    
+    if (loginType === 'password') {
+      // 如果是密码登录，点击完成直接登录
+      if (this.data.username && this.data.password && this.data.agreed) {
+        this.loginWithPassword();
+      }
+    } else if (loginType === 'sms') {
+      // 如果是短信登录，验证码输入完成直接登录
+      if (this.data.phone && this.data.smsCode.length === 6 && this.data.agreed) {
+        this.loginWithSms();
+      }
+    }
+  },
+
+  // =========== 开发辅助功能 ===========
+
+  // 快速测试账号登录
+  quickLogin() {
+    this.setData({
+      username: 'testuser',
+      password: '123456',
+      agreed: true
+    });
+    
+    wx.showToast({
+      title: '已填入测试账号',
+      icon: 'none',
+      duration: 1500
+    });
+  },
+
+  // 清除所有输入
+  clearAllInputs() {
+    this.setData({
+      username: '',
+      password: '',
+      phone: '',
+      smsCode: '',
+      showPassword: false,
+      canSendSms: false,
+      countdown: 0,
+      isFocusUsername: false,
+      isFocusPassword: false,
+      isFocusPhone: false,
+      isFocusSmsCode: false
+    });
+    
+    wx.showToast({
+      title: '已清空所有输入',
+      icon: 'success',
+      duration: 1500
+    });
+  },
+
+  // 一键获取验证码
+  quickGetSmsCode() {
+    if (!this.validatePhone(this.data.phone) && !this.data.phone) {
+      this.setData({ phone: '13800138000' });
+    }
+    
+    this.sendSmsCode();
+  },
+
+  // =========== 跳转功能 ===========
+
   // 跳转到忘记密码页
   goToForgotPassword() {
     wx.navigateTo({
@@ -511,16 +669,34 @@ Page({
   },
 
   // 跳转到用户协议
-  goToAgreement() {
+  goToAgreement(e) {
+    e && e.stopPropagation();
     wx.navigateTo({
       url: '/pages/agreement/agreement?type=user'
     });
   },
 
   // 跳转到隐私政策
-  goToPrivacy() {
+  goToPrivacy(e) {
+    e && e.stopPropagation();
     wx.navigateTo({
       url: '/pages/agreement/agreement?type=privacy'
+    });
+  },
+
+  // 游客模式进入
+  goToHomeAsGuest() {
+    wx.showModal({
+      title: '温馨提示',
+      content: '以游客身份进入将无法使用收藏、订单等功能，确认继续吗？',
+      success: (res) => {
+        if (res.confirm) {
+          app.globalData.isGuest = true;
+          wx.switchTab({
+            url: '/pages/index/index'
+          });
+        }
+      }
     });
   }
 });

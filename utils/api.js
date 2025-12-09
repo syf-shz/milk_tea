@@ -49,7 +49,13 @@ const productApi = {
   unfavoriteProduct: (id) => del(`/products/${id}/favorite`),
   
   // 获取收藏状态
-  getFavoriteStatus: (id) => get(`/products/${id}/favorite/status`)
+  getFavoriteStatus: (id) => get(`/products/${id}/favorite/status`),
+  
+  // 保存搜索历史
+  saveSearchHistory: (keyword, type = 'product') => post('/search/history', { keyword, type }),
+  
+  // 清空搜索历史
+  clearSearchHistory: () => del('/search/history')
 };
 
 // 购物车相关
@@ -144,8 +150,8 @@ const couponApi = {
   // 领取优惠券
   receiveCoupon: (id) => post(`/coupons/${id}/receive`),
   
-  // 批量领取
-  batchReceiveCoupon: (couponIds) => post('/coupons/batch-receive', { couponIds })
+  // 批量领取（修复：去掉连字符）
+  batchReceiveCoupon: (couponIds) => post('/coupons/batchreceive', { couponIds })
 };
 
 // 积分相关
@@ -177,8 +183,8 @@ const systemApi = {
   // 获取系统配置
   getSystemConfig: () => get('/system/config'),
   
-  // 获取页面配置
-  getPageConfig: (page) => get(`/system/page-config/${page}`),
+  // 获取页面配置（修复：去掉连字符）
+  getPageConfig: (page) => get(`/system/pageconfig/${page}`),
   
   // 获取消息列表
   getNotifications: (params) => get('/notifications', params),
@@ -186,11 +192,32 @@ const systemApi = {
   // 标记消息已读
   markNotificationRead: (id) => put(`/notifications/${id}/read`),
   
-  // 批量标记已读
-  batchMarkNotificationRead: (ids) => post('/notifications/batch-read', { ids }),
+  // 批量标记已读（修复：去掉连字符）
+  batchMarkNotificationRead: (ids) => post('/notifications/batchread', { ids }),
   
   // 上传文件
   uploadFile: (filePath, data) => uploadFile('/upload', filePath, data)
+};
+
+// 会员相关（新增模块）
+const memberApi = {
+  // 获取会员信息
+  getMemberInfo: () => get('/member/info'),
+  
+  // 领取生日特权
+  receiveBirthdayGift: () => post('/member/birthday-gift/receive')
+};
+
+// 社交功能（新增模块）
+const socialApi = {
+  // 获取分享信息
+  getShareInfo: () => get('/user/share/info'),
+  
+  // 生成邀请海报
+  generatePoster: (data) => post('/user/share/poster', data),
+  
+  // 记录分享行为
+  recordShare: (data) => post('/user/share/record', data)
 };
 
 module.exports = {
@@ -202,5 +229,7 @@ module.exports = {
   couponApi,
   pointsApi,
   storeApi,
-  systemApi
+  systemApi,
+  memberApi,
+  socialApi
 };

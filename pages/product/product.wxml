@@ -21,7 +21,10 @@
       class="favorite-btn {{isFavorite ? 'active' : ''}}" 
       bindtap="toggleFavorite"
     >
-      <text class="iconfont {{isFavorite ? 'icon-heart-fill' : 'icon-heart'}}"></text>
+      <image 
+        class="favorite-icon"
+        src="{{isFavorite ? '/images/icons/heart-fill.png' : '/images/icons/heart.png'}}"
+      ></image>
     </view>
     
     <!-- 图片指示器 -->
@@ -265,7 +268,7 @@
   <view class="bottom-action-bar">
     <view class="bottom-left">
       <view class="cart-icon" bindtap="goToCart">
-        <text class="iconfont icon-cart"></text>
+        <image class="cart-icon-img" src="/images/icons/cart.png"></image>
         <view class="cart-badge" wx:if="{{cartCount > 0}}">{{cartCount}}</view>
       </view>
       <view class="price-info">
@@ -280,7 +283,7 @@
         bindtap="addToCart"
         wx:if="{{product.stock > 0}}"
       >
-        <text class="iconfont icon-cart-add"></text>
+        <image class="btn-icon" src="/images/icons/add.png"></image>
         <text>加入购物车</text>
       </button>
       <button 

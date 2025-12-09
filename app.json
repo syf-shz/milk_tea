@@ -3,19 +3,34 @@
     "pages/index/index",
     "pages/order/order",
     "pages/cart/cart",
-    "pages/my/my"
+    "pages/user/user",
+    "pages/pickup/pickup",
+    "pages/address/address",
+    "pages/address/edit",
+    "pages/login/login",
+    "pages/product/product",
+    "pages/search/search",
+    "pages/order/checkout",
+    "pages/payment/payment",
+    "pages/order-list/order-list",
+    "pages/order-detail/order-detail",
+    "pages/coupon/coupon",
+    "pages/wallet/wallet",
+    "pages/points/points",
+    "pages/favorite/favorite"
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#FF9800",
-    "navigationBarTitleText": "奶茶小店",
-    "navigationBarTextStyle": "white"
+    "navigationBarBackgroundColor": "#FFF9E6",
+    "navigationBarTitleText": "甜屿茶仓",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF9E6"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#FF9800",
-    "backgroundColor": "#ffffff",
-    "borderStyle": "black",
+    "color": "#8B7355",
+    "selectedColor": "#D4A574",
+    "backgroundColor": "#FFF9E6",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
@@ -30,19 +45,30 @@
         "selectedIconPath": "images/icons/order-active.png"
       },
       {
-        "pagePath": "pages/cart/cart",
-        "text": "购物车",
-        "iconPath": "images/icons/cart.png",
-        "selectedIconPath": "images/icons/cart-active.png"
+        "pagePath": "pages/pickup/pickup",
+        "text": "取餐",
+        "iconPath": "images/icons/pick_up_food.png",
+        "selectedIconPath": "images/icons/pick_up_food_active.png"
       },
       {
-        "pagePath": "pages/my/my",
+        "pagePath": "pages/user/user",
         "text": "我的",
         "iconPath": "images/icons/user.png",
         "selectedIconPath": "images/icons/user-active.png"
       }
     ]
   },
+  "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "style": "v2"
+  "permission": {
+    "scope.userLocation": {
+      "desc": "您的位置信息将用于推荐附近门店"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
+  
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
 }

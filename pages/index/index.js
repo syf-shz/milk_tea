@@ -24,7 +24,17 @@ Page({
     refreshing: false,
     
     // 用户位置
-    userLocation: null
+    userLocation: null,
+    
+    // 购物车数量
+    cartCount: 0,
+    cartAnimating: false,
+    
+    // 可用优惠券数量
+    availableCouponCount: 0,
+    
+    // 滚动位置
+    scrollTop: 0
   },
 
   onLoad() {
@@ -42,7 +52,20 @@ Page({
   },
 
   onPullDownRefresh() {
+    this.onRefresh();
+  },
+  
+  // 下拉刷新
+  onRefresh() {
+    this.setData({ refreshing: true });
     this.refreshData();
+  },
+  
+  // 滚动事件
+  onScroll(e) {
+    this.setData({
+      scrollTop: e.detail.scrollTop
+    });
   },
 
   // 加载数据
@@ -350,54 +373,117 @@ Page({
     // 设置到全局数据
     app.globalData.cartCount = count;
     
-    // 如果使用了tabbar，可以更新tabbar徽章
-    if (count > 0) {
-      wx.setTabBarBadge({
-        index: 1,
-        text: count.toString()
-      });
-    } else {
-      wx.removeTabBarBadge({
-        index: 1
-      });
+    // 如果数量增加，触发动画
+    if (count > this.data.cartCount) {
+      this.setData({ cartAnimating: true });
+      setTimeout(() => {
+        this.setData({ cartAnimating: false });
+      }, 600);
     }
+    
+    // 设置到页面数据，用于浮动按钮
+    this.setData({ cartCount: count });
     
     return count;
   },
+  
+  // 跳转到购物车
+  goToCart() {
+    wx.vibrateShort();
+    wx.navigateTo({
+      url: '/pages/cart/cart'
+    });
+  },
 
-  // 跳转到外卖点单
+  // ========== 修改开始 ==========
+  // 跳转到外卖点单 - 优化版
   goToTakeout() {
-    wx.showModal({
-      title: '外卖点单',
-      content: '选择外卖点单，30分钟内送达',
-      confirmText: '确定',
-      cancelText: '取消',
-      success: (res) => {
-        if (res.confirm) {
-          wx.navigateTo({
-            url: '/pages/takeout/takeout'
-          });
+    console.log('点击外卖点单');
+    
+    // 检查是否有位置信息
+    if (!this.data.userLocation) {
+      wx.showModal({
+        title: '提示',
+        content: '需要获取您的位置信息来提供外卖服务',
+        confirmText: '去设置',
+        cancelText: '稍后再说',
+        success: (res) => {
+          if (res.confirm) {
+            this.getLocation().then(() => {
+              this.goToMenu('takeout');
+            });
+          }
         }
-      }
-    });
+      });
+      return;
+    }
+    
+    // 检查登录状态
+    if (!app.globalData.userInfo && !storage.getUserInfo()) {
+      wx.showModal({
+        title: '登录提示',
+        content: '登录后可以保存地址和享受会员优惠',
+        confirmText: '去登录',
+        cancelText: '直接点单',
+        success: (res) => {
+          if (res.confirm) {
+            wx.navigateTo({
+              url: '/pages/login/login?redirect=/pages/menu/menu?orderType=takeout'
+            });
+          } else if (res.cancel) {
+            this.goToMenu('takeout');
+          }
+        }
+      });
+      return;
+    }
+    
+    // 直接跳转到菜单页面
+    this.goToMenu('takeout');
   },
 
-  // 跳转到堂食点单
+  // 跳转到堂食点单 - 优化版
   goToDinein() {
-    wx.showModal({
-      title: '堂食点单',
-      content: '选择堂食点单，到店自取',
-      confirmText: '确定',
-      cancelText: '取消',
-      success: (res) => {
-        if (res.confirm) {
-          wx.navigateTo({
-            url: '/pages/dinein/dinein'
-          });
+    console.log('点击堂食点单');
+    
+    // 检查登录状态
+    if (!app.globalData.userInfo && !storage.getUserInfo()) {
+      wx.showModal({
+        title: '登录提示',
+        content: '登录后可以享受会员优惠',
+        confirmText: '去登录',
+        cancelText: '直接点单',
+        success: (res) => {
+          if (res.confirm) {
+            wx.navigateTo({
+              url: '/pages/login/login?redirect=/pages/menu/menu?orderType=dinein'
+            });
+          } else if (res.cancel) {
+            this.goToMenu('dinein');
+          }
         }
-      }
+      });
+      return;
+    }
+    
+    // 直接跳转到菜单页面
+    this.goToMenu('dinein');
+  },
+
+  // 通用的跳转到菜单页面函数
+  goToMenu(orderType) {
+    // 振动反馈
+    wx.vibrateShort();
+    
+    // 保存订单类型到全局
+    app.globalData.orderType = orderType;
+    
+    // 跳转到菜单页面
+    wx.navigateTo({
+      url: `/pages/menu/menu?orderType=${orderType}`
     });
   },
+  // ========== 修改结束 ==========
 
   // 跳转到搜索页
   goToSearch() {
@@ -535,30 +621,107 @@ Page({
 
   // 跳转到推荐页
   goToRecommend() {
-    wx.navigateTo({
-      url: '/pages/recommend/recommend'
+    wx.switchTab({
+      url: '/pages/order/order'
     });
   },
 
   // 跳转到热门商品
+  goToHot() {
+    wx.switchTab({
+      url: '/pages/order/order'
+    });
+  },
+  
   goToHotProducts() {
-    wx.navigateTo({
-      url: '/pages/hot/hot'
+    wx.switchTab({
+      url: '/pages/order/order'
     });
   },
 
   // 跳转到促销活动
   goToPromotions() {
-    wx.navigateTo({
-      url: '/pages/promotion/promotion'
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    });
+  },
+  
+  // 跳转到门店
+  goToStores() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
     });
   },
 
   // 跳转到附近门店
   goToNearbyStores() {
-    wx.navigateTo({
-      url: '/pages/store/store'
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
     });
+  },
+  
+  // 选择点餐方式
+  selectOrderMode(e) {
+    const { mode } = e.currentTarget.dataset;
+    const app = getApp();
+    app.globalData.orderType = mode;
+    
+    wx.showToast({
+      title: mode === 'delivery' ? '已选择外卖配送' : '已选择到店自取',
+      icon: 'success'
+    });
+    
+    // 跳转到点单页
+    setTimeout(() => {
+      wx.switchTab({
+        url: '/pages/order/order'
+      });
+    }, 800);
+  },
+  
+  // 跳转到取餐页
+  goToPickup() {
+    wx.switchTab({
+      url: '/pages/pickup/pickup'
+    });
+  },
+  
+  // 跳转到优惠券
+  goToCoupon() {
+    wx.vibrateShort();
+    wx.navigateTo({
+      url: '/pages/coupon/coupon'
+    });
+  },
+  
+  // 跳转到钱包
+  goToWallet() {
+    wx.vibrateShort();
+    wx.navigateTo({
+      url: '/pages/wallet/wallet'
+    });
+  },
+  
+  // 跳转到点单
+  goToOrder() {
+    wx.vibrateShort();
+    wx.switchTab({
+      url: '/pages/order/order'
+    });
+  },
+  
+  // 快速添加
+  quickAdd(e) {
+    e.stopPropagation();
+    const productId = e.currentTarget.dataset.id;
+    if (productId) {
+      wx.navigateTo({
+        url: `/pages/product/product?id=${productId}`
+      });
+    }
   },
 
   // 停止事件冒泡

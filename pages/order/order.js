@@ -1,559 +1,466 @@
+// pages/order/order.js
+const app = getApp();
+const storage = require('../../utils/storage.js');
+
 Page({
   data: {
-    // 轮播图图片
-    banners: [
-      '/images/banners/default.jpg',
-      '/images/banners/default1.jpg',
-      '/images/banners/default2.jpg',
-      '/images/banners/default3.jpg'
-    ],
-    
-    // 九个分类
+    // 分类列表
     categories: [
-      { id: 1, name: '经典奶茶', icon: 'icon-naili', description: '经典口味，醇厚香甜' },
-      { id: 2, name: '果茶系列', icon: 'icon-guozhi', description: '新鲜水果，清爽可口' },
-      { id: 3, name: '咖啡系列', icon: 'icon-kafei', description: '现磨咖啡，香醇浓郁' },
-      { id: 4, name: '芝士奶盖', icon: 'icon-naigai', description: '浓郁芝士，丝滑口感' },
-      { id: 5, name: '冰沙系列', icon: 'icon-bingsha', description: '冰爽口感，夏日必备' },
-      { id: 6, name: '鲜榨果汁', icon: 'icon-xianzhaguozhi', description: '新鲜现榨，营养健康' },
-      { id: 7, name: '季节限定', icon: 'icon-xianliang', description: '应季新品，限时供应' },
-      { id: 8, name: '养生系列', icon: 'icon-yangsheng', description: '养生配方，健康之选' },
-      { id: 9, name: '甜品小食', icon: 'icon-tianpin', description: '精致甜点，完美搭配' }
+      { id: 1, name: '经典奶茶', icon: '🧋' },
+      { id: 2, name: '果茶系列', icon: '🍹' },
+      { id: 3, name: '咖啡系列', icon: '☕' },
+      { id: 4, name: '芝士奶盖', icon: '🧀' },
+      { id: 5, name: '冰沙系列', icon: '🍦' },
+      { id: 6, name: '鲜榨果汁', icon: '🥤' },
+      { id: 7, name: '季节限定', icon: '⭐' },
+      { id: 8, name: '养生系列', icon: '🌿' },
+      { id: 9, name: '甜品小食', icon: '🍰' }
     ],
     
     // 当前选中的分类
     activeCategoryId: 1,
-    activeCategory: null,
     
     // 商品列表
-    displayProducts: [],
+    productList: [],
     
-    // 搜索相关
+    // 搜索关键词
     searchKeyword: '',
+    searchTimer: null,
     
-    // 购物车
+    // 购物车数量
     cartCount: 0,
-    cartTotal: 0,
-    
-    // 收藏商品
-    favorites: [],
-    
-    // 弹窗相关
-    showAddModal: false,
-    selectedProduct: null,
-    selectedSpec: '标准杯',
-    selectedTemp: '常温',
-    selectedSugar: '正常糖',
-    quantity: 1,
-    
-    // 选择项
-    tempOptions: ['热饮', '常温', '少冰', '去冰', '正常冰'],
-    sugarOptions: ['无糖', '三分糖', '五分糖', '七分糖', '正常糖'],
+    cartAnimating: false,
     
     // 加载状态
     loading: false,
-    hasMore: true,
-    pageSize: 10,
-    currentPage: 1
+    
+    // 自定义弹窗
+    showCustomModal: false,
+    selectedProduct: null,
+    customizations: {
+      size: '中杯',
+      temperature: '常温',
+      sweetness: '正常糖',
+      ice: '正常冰',
+      toppings: []
+    },
+    quantity: 1,
+    totalPrice: 0,
+    
+    // 可选项
+    sizeOptions: ['小杯', '中杯', '大杯'],
+    temperatureOptions: ['热饮', '常温', '冷饮'],
+    sweetnessOptions: ['无糖', '三分糖', '五分糖', '七分糖', '正常糖'],
+    iceOptions: ['去冰', '少冰', '正常冰', '多冰'],
+    toppingOptions: [
+      { id: 1, name: '珍珠', price: 3 },
+      { id: 2, name: '椰果', price: 3 },
+      { id: 3, name: '布丁', price: 4 },
+      { id: 4, name: '芋圆', price: 4 },
+      { id: 5, name: '仙草', price: 3 }
+    ]
   },
 
-  onLoad: function(options) {
-    // 初始化第一个分类
-    const firstCategory = this.data.categories[0];
-    this.setData({
-      activeCategory: firstCategory
-    });
-    
-    // 加载收藏数据
+  onLoad(options) {
+    this.loadProducts();
+    this.updateCartCount();
     this.loadFavorites();
-    
-    // 加载购物车数据
-    this.loadCartData();
-    
-    // 加载第一个分类的商品
-    this.loadProducts(1);
   },
 
-  onShow: function() {
-    // 页面显示时更新数据
-    this.loadCartData();
+  onShow() {
+    this.updateCartCount();
     this.loadFavorites();
   },
 
-  // 加载收藏数据
-  loadFavorites: function() {
-    try {
-      const favorites = wx.getStorageSync('favorites') || [];
-      this.setData({ favorites });
-    } catch (e) {
-      console.log('加载收藏数据失败', e);
-    }
-  },
-
-  // 加载购物车数据
-  loadCartData: function() {
-    try {
-      const cartData = wx.getStorageSync('cartData') || { 
-        items: [], 
-        count: 0, 
-        total: 0 
-      };
-      
-      this.setData({
-        cartCount: cartData.count,
-        cartTotal: cartData.total
-      });
-    } catch (e) {
-      console.log('加载购物车数据失败', e);
-    }
-  },
-
-  // 选择分类
-  selectCategory: function(e) {
-    const categoryId = e.currentTarget.dataset.id;
-    const category = this.data.categories.find(c => c.id === categoryId);
+  // 更新购物车数量
+  updateCartCount() {
+    const cart = storage.getCart();
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
     
-    this.setData({
-      activeCategoryId: categoryId,
-      activeCategory: category,
-      displayProducts: [],
-      currentPage: 1,
+    // 如果数量增加，触发动画
+    if (count > this.data.cartCount) {
+      this.setData({ cartAnimating: true });
+      setTimeout(() => {
+        this.setData({ cartAnimating: false });
+      }, 600);
+    }
+    
+    this.setData({ cartCount: count });
+  },
+
+  // 切换分类
+  selectCategory(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.vibrateShort();
+    this.setData({ 
+      activeCategoryId: id,
       searchKeyword: ''
     });
-    
-    // 加载新分类的商品
-    this.loadProducts(categoryId);
+    this.loadProducts();
   },
 
-  // 加载商品
-  loadProducts: function(categoryId) {
+  // 加载商品列表
+  loadProducts() {
     this.setData({ loading: true });
     
-    // 模拟数据加载
+    const { activeCategoryId } = this.data;
+    
+    // 模拟API数据
     setTimeout(() => {
-      const mockProducts = this.generateMockProducts(categoryId, this.data.currentPage);
-      
-      // 设置收藏状态
-      const productsWithFavorite = mockProducts.map(product => ({
-        ...product,
-        isFavorite: this.data.favorites.includes(product.id)
-      }));
-      
-      this.setData({
-        displayProducts: productsWithFavorite,
-        loading: false,
-        hasMore: productsWithFavorite.length >= this.data.pageSize
+      const products = this.getMockProducts(activeCategoryId);
+      this.setData({ 
+        productList: products,
+        loading: false 
       });
-    }, 500);
+    }, 300);
   },
 
-  // 生成模拟商品数据
-  generateMockProducts: function(categoryId, page) {
-    // 模拟商品数据
-    const products = [
+  // 获取模拟商品数据
+  getMockProducts(categoryId) {
+    const baseProducts = [
       {
-        name: '经典珍珠奶茶',
-        price: 18.00,
-        image: 'https://via.placeholder.com/200x200/FFE082/333?text=奶茶1',
-        description: '经典配方，珍珠Q弹，茶香浓郁',
-        isHot: true,
-        isNew: false,
-        hasDiscount: false,
-        rating: 4.8,
-        sales: 1250,
-        specs: ['标准杯', '大杯']
+        id: `${categoryId}_001`,
+        name: '珍珠奶茶',
+        image: 'https://images.unsplash.com/photo-1567095761054-7a02e69e5c43?w=400',
+        price: 18,
+        originalPrice: null,
+        description: '经典人气款，Q弹珍珠配香浓奶茶',
+        hot: true,
+        sales: 2345
       },
       {
-        name: '布丁奶茶',
-        price: 20.00,
-        image: 'https://via.placeholder.com/200x200/FFD54F/333?text=奶茶2',
-        description: '丝滑布丁，奶香浓郁，甜而不腻',
-        isHot: false,
-        isNew: true,
-        hasDiscount: true,
-        originalPrice: 25.00,
-        rating: 4.5,
-        sales: 890,
-        specs: ['标准杯', '大杯']
+        id: `${categoryId}_002`,
+        name: '芝士奶盖茶',
+        image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=400',
+        price: 22,
+        originalPrice: 25,
+        description: '浓郁芝士奶盖，清新茶底',
+        hot: false,
+        sales: 1876
       },
       {
+        id: `${categoryId}_003`,
+        name: '烧仙草奶茶',
+        image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=400',
+        price: 20,
+        originalPrice: null,
+        description: '清凉仙草，夏日必备',
+        hot: true,
+        sales: 1654
+      },
+      {
+        id: `${categoryId}_004`,
         name: '芋圆波波奶茶',
-        price: 22.00,
-        image: 'https://via.placeholder.com/200x200/FFB74D/333?text=奶茶3',
-        description: '手工芋圆，软糯香甜，口感丰富',
-        isHot: true,
-        isNew: false,
-        hasDiscount: false,
-        rating: 4.9,
-        sales: 1560,
-        specs: ['标准杯', '大杯']
+        image: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=400',
+        price: 23,
+        originalPrice: null,
+        description: 'Q弹芋圆，双倍快乐',
+        hot: false,
+        sales: 1234
       },
       {
-        name: '椰果奶茶',
-        price: 19.00,
-        image: 'https://via.placeholder.com/200x200/FF9800/333?text=奶茶4',
-        description: '椰果爽口，奶茶丝滑，夏日优选',
-        isHot: false,
-        isNew: false,
-        hasDiscount: true,
-        originalPrice: 22.00,
-        rating: 4.3,
-        sales: 760,
-        specs: ['标准杯', '大杯']
-      },
-      {
+        id: `${categoryId}_005`,
         name: '红豆奶茶',
-        price: 17.00,
-        image: 'https://via.placeholder.com/200x200/FF5722/333?text=奶茶5',
-        description: '红豆软糯，甜度适中，营养健康',
-        isHot: false,
-        isNew: true,
-        hasDiscount: false,
-        rating: 4.4,
-        sales: 420,
-        specs: ['标准杯', '大杯']
+        image: 'https://images.unsplash.com/photo-1578775887804-699de7086ff9?w=400',
+        price: 19,
+        originalPrice: 21,
+        description: '软糯红豆，营养美味',
+        hot: false,
+        sales: 987
+      },
+      {
+        id: `${categoryId}_006`,
+        name: '布丁奶茶',
+        image: 'https://images.unsplash.com/photo-1558857563-b322d0427955?w=400',
+        price: 20,
+        originalPrice: null,
+        description: '嫩滑布丁，香甜可口',
+        hot: false,
+        sales: 856
       }
     ];
     
-    return products.map((product, index) => ({
-      id: categoryId * 100 + index + 1,
-      ...product
+    return baseProducts;
+  },
+
+  // 加载收藏列表
+  loadFavorites() {
+    const favorites = wx.getStorageSync('favorites') || [];
+    const favoriteIds = favorites.map(f => f.id);
+    
+    // 更新商品列表的收藏状态
+    const productList = this.data.productList.map(product => ({
+      ...product,
+      isFavorite: favoriteIds.includes(product.id)
     }));
+    
+    this.setData({ productList });
   },
 
   // 切换收藏状态
-  toggleFavorite: function(e) {
+  toggleFavorite(e) {
     e.stopPropagation();
-    const productId = e.currentTarget.dataset.id;
-    let favorites = [...this.data.favorites];
+    const { id } = e.currentTarget.dataset;
+    const product = this.data.productList.find(p => p.id === id);
     
-    if (favorites.includes(productId)) {
+    if (!product) return;
+    
+    let favorites = wx.getStorageSync('favorites') || [];
+    const index = favorites.findIndex(f => f.id === id);
+    
+    if (index > -1) {
       // 取消收藏
-      favorites = favorites.filter(id => id !== productId);
+      favorites.splice(index, 1);
       wx.showToast({
         title: '已取消收藏',
-        icon: 'success',
-        duration: 1500
+        icon: 'success'
       });
     } else {
       // 添加收藏
-      favorites.push(productId);
+      favorites.push({
+        id: product.id,
+        name: product.name,
+        image: product.image,
+        price: product.price,
+        description: product.description,
+        sales: product.sales
+      });
       wx.showToast({
-        title: '已添加收藏',
-        icon: 'success',
-        duration: 1500
+        title: '收藏成功',
+        icon: 'success'
       });
+      wx.vibrateShort();
     }
     
-    // 更新收藏数据
     wx.setStorageSync('favorites', favorites);
-    this.setData({ favorites });
-    
-    // 更新商品列表中的收藏状态
-    const updatedProducts = this.data.displayProducts.map(product => ({
-      ...product,
-      isFavorite: favorites.includes(product.id)
-    }));
-    
-    this.setData({
-      displayProducts: updatedProducts
-    });
+    this.loadFavorites();
   },
 
-  // 弹窗中的收藏切换
-  toggleModalFavorite: function() {
-    const productId = this.data.selectedProduct.id;
-    let favorites = [...this.data.favorites];
+  // 执行搜索
+  onSearch() {
+    const { searchKeyword } = this.data;
+    if (!searchKeyword.trim()) return;
     
-    if (favorites.includes(productId)) {
-      // 取消收藏
-      favorites = favorites.filter(id => id !== productId);
-    } else {
-      // 添加收藏
-      favorites.push(productId);
+    wx.vibrateShort();
+    wx.navigateTo({
+      url: `/pages/search/search?keyword=${searchKeyword}`
+    });
+  },
+  
+  // 搜索输入（防抖）
+  onSearchInput(e) {
+    const value = e.detail.value;
+    this.setData({ searchKeyword: value });
+    
+    // 清除之前的定时器
+    if (this.data.searchTimer) {
+      clearTimeout(this.data.searchTimer);
     }
     
-    // 更新收藏数据
-    wx.setStorageSync('favorites', favorites);
-    this.setData({ favorites });
-    
-    // 更新弹窗中商品的收藏状态
-    const updatedSelectedProduct = {
-      ...this.data.selectedProduct,
-      isFavorite: favorites.includes(productId)
-    };
-    
-    this.setData({
-      selectedProduct: updatedSelectedProduct
-    });
-    
-    // 更新商品列表中的收藏状态
-    const updatedProducts = this.data.displayProducts.map(product => 
-      product.id === productId ? updatedSelectedProduct : product
-    );
-    
-    this.setData({
-      displayProducts: updatedProducts
-    });
-  },
-
-  // 搜索相关
-  onKeywordInput: function(e) {
-    this.setData({
-      searchKeyword: e.detail.value
-    });
-  },
-
-  onSearch: function() {
-    const keyword = this.data.searchKeyword.trim();
-    if (keyword) {
-      // 执行搜索
-      this.searchProducts(keyword);
-    }
-  },
-
-  clearKeyword: function() {
-    this.setData({
-      searchKeyword: ''
-    });
-    
-    // 恢复当前分类的商品
-    this.loadProducts(this.data.activeCategoryId);
-  },
-
-  searchProducts: function(keyword) {
-    this.setData({ loading: true });
-    
-    // 模拟搜索
-    setTimeout(() => {
-      const mockProducts = this.generateMockProducts(this.data.activeCategoryId, 1);
-      const filteredProducts = mockProducts.filter(product => 
-        product.name.includes(keyword) || 
-        product.description.includes(keyword)
-      );
-      
-      // 设置收藏状态
-      const productsWithFavorite = filteredProducts.map(product => ({
-        ...product,
-        isFavorite: this.data.favorites.includes(product.id)
-      }));
-      
-      this.setData({
-        displayProducts: productsWithFavorite,
-        loading: false,
-        hasMore: false
-      });
+    // 设置新的定时器（500ms防抖）
+    const timer = setTimeout(() => {
+      if (value.trim()) {
+        this.performSearch(value);
+      }
     }, 500);
+    
+    this.setData({ searchTimer: timer });
+  },
+  
+  // 执行搜索
+  performSearch(keyword) {
+    console.log('搜索:', keyword);
+    // 这里可以添加实际搜索逻辑
+  },
+  
+  // 清除搜索
+  clearSearch() {
+    this.setData({ searchKeyword: '' });
+    if (this.data.searchTimer) {
+      clearTimeout(this.data.searchTimer);
+    }
+  },
+  
+  // 加载更多
+  loadMore() {
+    console.log('加载更多');
+    // 这里可以添加分页加载逻辑
   },
 
-  // 商品点击
-  onProductTap: function(e) {
-    const productId = e.currentTarget.dataset.id;
-    const product = this.data.displayProducts.find(p => p.id === productId);
+  // 点击商品
+  onProductTap(e) {
+    const { id } = e.currentTarget.dataset;
+    const product = this.data.productList.find(p => p.id === id);
     
     if (product) {
+      wx.vibrateShort();
       this.setData({
-        showAddModal: true,
+        showCustomModal: true,
         selectedProduct: product,
-        selectedSpec: product.specs ? product.specs[0] : '标准杯',
-        selectedTemp: '常温',
-        selectedSugar: '正常糖',
-        quantity: 1
+        quantity: 1,
+        customizations: {
+          size: '中杯',
+          temperature: '常温',
+          sweetness: '正常糖',
+          ice: '正常冰',
+          toppings: []
+        }
       });
+      this.calculateTotalPrice();
     }
   },
 
-  // 添加到购物车
-  onAddToCart: function(e) {
-    e.stopPropagation();
-    const productId = e.currentTarget.dataset.id;
-    const product = this.data.displayProducts.find(p => p.id === productId);
-    
-    if (product) {
-      this.setData({
-        showAddModal: true,
-        selectedProduct: product,
-        selectedSpec: product.specs ? product.specs[0] : '标准杯',
-        selectedTemp: '常温',
-        selectedSugar: '正常糖',
-        quantity: 1
-      });
-    }
-  },
-
-  // 立即购买
-  onBuyNow: function(e) {
-    e.stopPropagation();
-    const productId = e.currentTarget.dataset.id;
-    const product = this.data.displayProducts.find(p => p.id === productId);
-    
-    if (product) {
-      // 直接跳转到订单确认页面
-      wx.navigateTo({
-        url: `/pages/order/confirm?id=${productId}`
-      });
-    }
-  },
-
-  // 选择规格
-  selectSpec: function(e) {
-    const spec = e.currentTarget.dataset.spec;
+  // 选择杯型
+  selectSize(e) {
+    const { size } = e.currentTarget.dataset;
+    wx.vibrateShort();
     this.setData({
-      selectedSpec: spec
+      'customizations.size': size
     });
+    this.calculateTotalPrice();
   },
 
   // 选择温度
-  selectTemp: function(e) {
-    const temp = e.currentTarget.dataset.temp;
+  selectTemperature(e) {
+    const { temp } = e.currentTarget.dataset;
+    wx.vibrateShort();
     this.setData({
-      selectedTemp: temp
+      'customizations.temperature': temp
     });
+    this.calculateTotalPrice();
   },
 
   // 选择甜度
-  selectSugar: function(e) {
-    const sugar = e.currentTarget.dataset.sugar;
+  selectSweetness(e) {
+    const { sweet } = e.currentTarget.dataset;
+    wx.vibrateShort();
     this.setData({
-      selectedSugar: sugar
+      'customizations.sweetness': sweet
     });
+    this.calculateTotalPrice();
   },
 
-  // 数量操作
-  increaseQuantity: function() {
+  // 选择冰度
+  selectIce(e) {
+    const { ice } = e.currentTarget.dataset;
+    wx.vibrateShort();
     this.setData({
-      quantity: this.data.quantity + 1
+      'customizations.ice': ice
     });
+    this.calculateTotalPrice();
   },
 
-  decreaseQuantity: function() {
-    if (this.data.quantity > 1) {
-      this.setData({
-        quantity: this.data.quantity - 1
-      });
+  // 切换加料
+  toggleTopping(e) {
+    const { id } = e.currentTarget.dataset;
+    const toppings = [...this.data.customizations.toppings];
+    const index = toppings.indexOf(id);
+    
+    wx.vibrateShort();
+    
+    if (index > -1) {
+      toppings.splice(index, 1);
+    } else {
+      toppings.push(id);
     }
+    
+    this.setData({
+      'customizations.toppings': toppings
+    });
+    this.calculateTotalPrice();
+  },
+
+  // 增加数量
+  increaseQuantity() {
+    wx.vibrateShort();
+    this.setData({ quantity: this.data.quantity + 1 });
+    this.calculateTotalPrice();
+  },
+
+  // 减少数量
+  decreaseQuantity() {
+    if (this.data.quantity > 1) {
+      wx.vibrateShort();
+      this.setData({ quantity: this.data.quantity - 1 });
+      this.calculateTotalPrice();
+    }
+  },
+  
+  // 计算总价
+  calculateTotalPrice() {
+    const { selectedProduct, quantity, customizations, toppingOptions } = this.data;
+    if (!selectedProduct) return;
+    
+    // 计算加料价格
+    let toppingPrice = 0;
+    customizations.toppings.forEach(id => {
+      const topping = toppingOptions.find(t => t.id === id);
+      if (topping) toppingPrice += topping.price;
+    });
+    
+    const totalPrice = ((selectedProduct.price + toppingPrice) * quantity).toFixed(2);
+    this.setData({ totalPrice });
   },
 
   // 确认加入购物车
-  confirmAddToCart: function() {
-    const { selectedProduct, quantity, selectedSpec, selectedTemp, selectedSugar } = this.data;
+  confirmAddToCart() {
+    const { selectedProduct, quantity, customizations, toppingOptions, totalPrice } = this.data;
     
-    // 创建购物车项目
+    // 计算加料价格
+    let toppingPrice = 0;
+    customizations.toppings.forEach(id => {
+      const topping = toppingOptions.find(t => t.id === id);
+      if (topping) toppingPrice += topping.price;
+    });
+    
+    // 创建购物车项
     const cartItem = {
-      id: selectedProduct.id,
+      id: `${selectedProduct.id}_${Date.now()}`,
+      productId: selectedProduct.id,
       name: selectedProduct.name,
-      price: selectedProduct.price,
       image: selectedProduct.image,
+      price: selectedProduct.price,
       quantity: quantity,
-      spec: selectedSpec,
-      temperature: selectedTemp,
-      sugar: selectedSugar
+      customizations: {
+        ...customizations,
+        toppingNames: customizations.toppings.map(id => {
+          const t = toppingOptions.find(item => item.id === id);
+          return t ? t.name : '';
+        }).filter(Boolean)
+      },
+      subtotal: parseFloat(totalPrice)
     };
     
     // 保存到购物车
-    this.saveToCart(cartItem);
+    const cart = storage.getCart();
+    cart.push(cartItem);
+    storage.saveCart(cart);
     
-    // 关闭弹窗
-    this.setData({
-      showAddModal: false
-    });
-    
-    // 显示成功提示
+    wx.vibrateShort();
     wx.showToast({
       title: '已加入购物车',
-      icon: 'success',
-      duration: 2000
+      icon: 'success'
     });
+    
+    this.setData({ showCustomModal: false });
+    this.updateCartCount();
+  },
+  
+  // 阻止触摸移动
+  preventTouchMove() {
+    return false;
   },
 
-  // 保存到购物车
-  saveToCart: function(cartItem) {
-    try {
-      // 从缓存获取现有购物车数据
-      const cartData = wx.getStorageSync('cartData') || { 
-        items: [], 
-        count: 0, 
-        total: 0 
-      };
-      
-      // 检查是否已存在相同商品
-      const existingItemIndex = cartData.items.findIndex(item => 
-        item.id === cartItem.id && 
-        item.spec === cartItem.spec &&
-        item.temperature === cartItem.temperature &&
-        item.sugar === cartItem.sugar
-      );
-      
-      if (existingItemIndex > -1) {
-        // 如果存在，增加数量
-        cartData.items[existingItemIndex].quantity += cartItem.quantity;
-      } else {
-        // 如果不存在，添加新项目
-        cartData.items.push(cartItem);
-      }
-      
-      // 重新计算总数量和总价
-      cartData.count = cartData.items.reduce((total, item) => total + item.quantity, 0);
-      cartData.total = cartData.items.reduce((total, item) => 
-        total + (item.price * item.quantity), 0
-      );
-      
-      // 保存到缓存
-      wx.setStorageSync('cartData', cartData);
-      
-      // 更新页面数据
-      this.setData({
-        cartCount: cartData.count,
-        cartTotal: parseFloat(cartData.total.toFixed(2))
-      });
-      
-    } catch (e) {
-      console.log('保存购物车失败', e);
-      wx.showToast({
-        title: '添加失败',
-        icon: 'error'
-      });
-    }
-  },
-
-  // 隐藏弹窗
-  hideAddModal: function() {
-    this.setData({
-      showAddModal: false
-    });
+  // 关闭弹窗
+  hideModal() {
+    this.setData({ showCustomModal: false });
   },
 
   // 跳转到购物车
-  goToCart: function() {
-    wx.switchTab({
+  goToCart() {
+    wx.vibrateShort();
+    wx.navigateTo({
       url: '/pages/cart/cart'
     });
-  },
-
-  // 上拉加载更多
-  loadMoreProducts: function() {
-    if (this.data.hasMore && !this.data.loading) {
-      this.setData({ 
-        currentPage: this.data.currentPage + 1,
-        loading: true
-      });
-      
-      // 模拟加载更多数据
-      setTimeout(() => {
-        const newProducts = this.generateMockProducts(this.data.activeCategoryId, this.data.currentPage);
-        const productsWithFavorite = newProducts.map(product => ({
-          ...product,
-          isFavorite: this.data.favorites.includes(product.id)
-        }));
-        
-        const allProducts = [...this.data.displayProducts, ...productsWithFavorite];
-        
-        this.setData({
-          displayProducts: allProducts,
-          loading: false,
-          hasMore: newProducts.length >= 5
-        });
-      }, 800);
-    }
   }
 });
